@@ -13,6 +13,7 @@ Exploratory coverage against a real extension, complementing `test.bats`. Check 
 - [x] `ddev install all` — `typo3-dump-server`, 2026-08-18
 - [x] `ddev <version> <command>` exec wrapper (`ddev 11 typo3 extension:list`) — `typo3-dump-server`, 2026-08-18
 - [x] `ddev all <command>` exec wrapper — `typo3-dump-server`, 2026-08-18
+- [ ] `ddev 13 composer req 'vendor/package:*'` passes `*` on literally instead of expanding it in `.Build/13`
 
 ## Webserver types
 
