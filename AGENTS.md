@@ -54,7 +54,9 @@ bats ./tests/test.bats --filter-tags '!install'
 
 No linter is configured. `.editorconfig` applies: UTF-8, LF, 4 spaces (2 spaces for `bats`, `sh`, `yml`, `yaml`), final newline, trailing whitespace trimmed except in Markdown.
 
-Anything shipped under `.ddev/` with a `#ddev-generated` marker is overwritten on every `ddev add-on get`. A change to `commands/`, `.setup/scripts/`, `.setup/templates/` or the compose files ships to every consumer on their next update.
+Anything shipped under `.ddev/` with a `#ddev-generated` marker is overwritten on every `ddev add-on get`. `commands/host/launch` is the exception: it carries no marker, because DDEV removes a project-level `launch` with the marker on `ddev start` and only the global command would remain. It is written on the first `ddev add-on get` and not updated afterwards.
+
+Apart from `launch`, a change to `commands/`, `.setup/scripts/`, `.setup/templates/` or the compose files ships to every consumer on their next update.
 
 ## Git workflow
 
