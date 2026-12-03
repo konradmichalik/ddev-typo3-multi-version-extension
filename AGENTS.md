@@ -46,7 +46,7 @@ bats ./tests/test.bats --filter-tags '!release'
 bats ./tests/test.bats --filter-tags '!install'
 ```
 
-- `release` tests install from the published release, `install` tests run the heavy end-to-end install
+- `release` tests install from the published release, `install` tests run the heavy end-to-end install and are skipped unless `RUN_DDEV_INSTALL=true` (optionally with `GITHUB_TOKEN` for Composer rate limits). CI sets both only for the nightly schedule and manual runs, not for pull requests
 - CI (`.github/workflows/tests.yml`) runs the suite through `ddev/github-action-add-on-test` on pull requests, pushes to `main` and nightly, against DDEV `stable` and `HEAD`. Markdown-only changes skip it
 - Update `tests/MANUAL_TESTING_CHECKLIST.md` when a change touches behaviour it exercises
 
