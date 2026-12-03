@@ -10,9 +10,9 @@ Use the sitepackage to exercise your main extension's features. Adjust it to
 your needs in `Tests/Acceptance/Fixtures/packages/sitepackage/`.
 
 If you need more extensions, place them in `Tests/Acceptance/Fixtures/packages`
-or adjust the `ddev install` command - within e.g. the
-[`.install-12`](../commands/web/.install-12) file, you can adjust the
-`composer require` command to fit your needs.
+or list them in `ADDITIONAL_PACKAGES` in `.ddev/.setup/project.sh` (see
+below). The `.install-<version>` files carry a `#ddev-generated` marker and are
+overwritten on every `ddev add-on get`, so do not edit them.
 
 ## `TYPO3_VERSIONS`
 
@@ -83,9 +83,11 @@ actually get installed and activated, the same way the default
 For install steps that don't fit a `project.sh` variable, add a script at
 `.ddev/.setup/hooks/<name>.sh` - it's sourced automatically if present, so it
 has access to `$VERSION`, `$BASE_PATH`, `$TYPO3_BIN`, `$DATABASE`,
-`$EXTENSION_KEY` and the `message`/`_progress`/`_done` helpers. Unlike the
-best-effort `Tests/Acceptance/Fixtures/*.sh` scripts below, a failing command
-in a hook aborts the install with its output shown, not silently swallowed.
+`$EXTENSION_KEY` and the `message` helper. The hook already runs inside a
+progress block, so don't call `_progress`/`_done` yourself. Its output is
+captured and replayed if the hook fails. Unlike the best-effort
+`Tests/Acceptance/Fixtures/*.sh` scripts below, a failing command in a hook
+aborts the install with its output shown, not silently swallowed.
 
 | Hook | Runs |
 |---|---|

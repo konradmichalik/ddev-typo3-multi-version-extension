@@ -468,7 +468,8 @@ function install_demo() {
 # Function to run an optional, repo-owned install hook if it exists.
 # Hooks live at .ddev/.setup/hooks/<name>.sh and are sourced (not executed as
 # a subprocess) so they have access to $VERSION, $BASE_PATH, $TYPO3_BIN,
-# $DATABASE, $EXTENSION_KEY and the message/_progress/_done helpers. Because
+# $DATABASE, $EXTENSION_KEY and the message helper. run_hook wraps the hook in a
+# progress block, so a hook must not call _progress/_done itself. Because
 # they are sourced into a caller running under `set -e`, a failing command in
 # a hook aborts the install and its captured output is replayed - unlike the
 # best-effort Tests/Acceptance/Fixtures/*.sh scripts, a hook failure is not
