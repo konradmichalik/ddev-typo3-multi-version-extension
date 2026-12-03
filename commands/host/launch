@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
 
-## #ddev-generated
 ## Description: Open a browser with the launch site or a specific TYPO3 version.
 ## Usage: launch
 ## Example: "ddev launch" or "ddev launch 13" or "ddev launch 13 /typo3"
+
+# Deliberately no ddev-generated marker: DDEV removes a project-level `launch`
+# that carries it on `ddev start`, which would leave only the global command.
 
 . .ddev/.setup/scripts/utils.sh
 
@@ -42,6 +44,12 @@ else
     if [ -n "${1:-}" ]; then
         FULLURL="${FULLURL%/}/${1#/}"
     fi
+fi
+
+# Same debug behaviour as DDEV's global launch: print the URL, open no browser.
+if [ "${DDEV_DEBUG:-}" = "true" ] || [ "${DDEV_VERBOSE:-}" = "true" ]; then
+    printf "FULLURL %s\n" "$FULLURL"
+    exit 0
 fi
 
 case $OSTYPE in
