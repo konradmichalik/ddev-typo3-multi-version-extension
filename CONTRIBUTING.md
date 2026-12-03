@@ -49,6 +49,15 @@ request, against both the stable and `HEAD` DDEV releases.
 extension that the automated suite does not reach - update it alongside a
 change when it touches behaviour the checklist exercises.
 
+## Linting
+
+Shell scripts are checked with [shellcheck](https://www.shellcheck.net/) at
+severity `warning` (`lint.yml`). Run it locally from the repository root:
+
+```shell
+shellcheck -s bash -S warning .setup/scripts/*.sh commands/web/* commands/web/.install-* commands/host/*
+```
+
 ## Commit messages
 
 Conventional commits: `<type>: <description>` (`feat`, `fix`, `refactor`,

@@ -52,7 +52,7 @@ bats ./tests/test.bats --filter-tags '!install'
 
 ## Code style and linting
 
-No linter is configured. `.editorconfig` applies: UTF-8, LF, 4 spaces (2 spaces for `bats`, `sh`, `yml`, `yaml`), final newline, trailing whitespace trimmed except in Markdown.
+`shellcheck -s bash -S warning` runs in CI (`.github/workflows/lint.yml`) over `.setup/scripts/`, `commands/web/` (hidden `.install-*` files included) and `commands/host/`; run the same command locally. `.editorconfig` applies: UTF-8, LF, 4 spaces (2 spaces for `bats`, `sh`, `yml`, `yaml`), final newline, trailing whitespace trimmed except in Markdown.
 
 Anything shipped under `.ddev/` with a `#ddev-generated` marker is overwritten on every `ddev add-on get`. A change to `commands/`, `.setup/scripts/`, `.setup/templates/` or the compose files ships to every consumer on their next update.
 
