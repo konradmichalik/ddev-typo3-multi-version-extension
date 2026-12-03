@@ -7,47 +7,17 @@
 
 . .ddev/.setup/scripts/utils.sh
 
-command=$@
+if [ $# -eq 0 ]; then
+    message red "No command given."
+    exit 1
+fi
+
 mapfile -t versions < <(get_supported_typo3_versions)
 failed_versions=()
 
 for version in "${versions[@]}"; do
-    TYPO3_PATH="/var/www/html/.Build/${version}"
-    if [ ! -d "$TYPO3_PATH" ]; then
-        message red "TYPO3 instance not found for version ${version}"
-        continue
-    fi
-
-    # Per-slot mode detection: classic instances live in public/ and use the
-    # core CLI binary, Composer instances use vendor/bin. Reset tempCommand each
-    # iteration so a non-typo3 command does not carry over from a previous slot.
-    mode=$(cat "${TYPO3_PATH}/.install-mode" 2>/dev/null || echo composer)
-    tempCommand="$command"
-    exec_dir="$TYPO3_PATH"
-
-    if [ "$mode" = "classic" ]; then
-        exec_dir="${TYPO3_PATH}/public"
-        if [[ $command == composer* ]]; then
-            message yellow "[TYPO3 v${version} (classic)] skipping 'composer' (non-Composer instance)"
-            continue
-        fi
-        if [[ $command == typo3* ]]; then
-            tempCommand="/usr/bin/php typo3/sysext/core/bin/${command}"
-        fi
-    else
-        if [[ $command == typo3* ]]; then
-            if [[ $version == 11 ]]; then
-                tempCommand="/usr/bin/php vendor/bin/typo3cms${command:5}"
-            else
-                tempCommand="/usr/bin/php vendor/bin/${command}"
-            fi
-        fi
-    fi
-
-    cd "$exec_dir"
-    installed_version=$(get_typo3_installed_version "$TYPO3_PATH" "$mode" "$version")
-    message magenta "[TYPO3 v${version} (${mode}) - ${installed_version}] ${tempCommand}"
-    $tempCommand || failed_versions+=("$version")
+    # A slot that is not installed or cannot run the command is skipped, not failed.
+    exec_in_version "$version" "$@" || [ "$EXEC_SKIPPED" -eq 1 ] || failed_versions+=("$version")
 done
 
 if [ ${#failed_versions[@]} -gt 0 ]; then

@@ -23,11 +23,13 @@ The intro page lists each installed instance's exact core version (e.g.
 `13.4.34`), read from `composer.lock` or, in classic mode, from the
 downloaded core source - not just the configured major (`13`), since the
 Composer constraint always resolves to the newest patch release available at
-install time. `ddev all` prints the same detail in its per-instance header.
+install time. `ddev <version>` and `ddev all` print the same detail in their per-instance header.
 
 ## `ddev <version> <command>`
 
-Runs `<command>` inside one instance's directory. `typo3 …` is rewritten to
+Runs `<command>` inside one instance's directory. Arguments are passed through
+unchanged, so quoted arguments stay one argument and `*` is not expanded. Pass
+the command as separate words, not as one quoted string. `typo3 …` is rewritten to
 the right binary for that version and mode automatically (`vendor/bin/typo3`
 for Composer instances, `vendor/bin/typo3cms` on TYPO3 11, the core CLI binary
 for classic instances).

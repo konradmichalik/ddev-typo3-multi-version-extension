@@ -172,6 +172,35 @@ JSON
   assert_output --partial "[TYPO3 v14"
 }
 
+@test "version commands pass arguments through unchanged" {
+  set -eu -o pipefail
+  run ddev add-on get "${DIR}"
+  assert_success
+  run ddev restart -y
+  assert_success
+
+  mkdir -p .Build/13
+  touch .Build/13/marker-a .Build/13/marker-b
+
+  run ddev 13 printf '[%s]' "My Project" 'marker-*'
+  assert_success
+  assert_output --partial "[My Project][marker-*]"
+}
+
+@test "version commands fail for an instance that is not installed" {
+  set -eu -o pipefail
+  run ddev add-on get "${DIR}"
+  assert_success
+  run ddev restart -y
+  assert_success
+
+  for version in 11 12 13 14; do
+    run ddev "${version}" ls
+    assert_failure
+    assert_output --partial "TYPO3 instance not found for version ${version}"
+  done
+}
+
 @test "install from directory on nginx-fpm" {
   set -eu -o pipefail
   run ddev config --webserver-type=nginx-fpm

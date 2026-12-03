@@ -227,6 +227,62 @@ function get_typo3_installed_version() {
     echo "${v:-unknown}"
 }
 
+# Run a command inside one TYPO3 instance (ddev <version> <command>, ddev all).
+# The arguments are passed through unchanged (no re-splitting, no globbing).
+# "typo3" as the first word resolves to the right binary for the version and
+# install mode (vendor/bin/typo3, vendor/bin/typo3cms on 11, core CLI binary
+# in classic mode).
+#
+# Arguments:
+#   $1  - TYPO3 major version
+#   $2+ - The command to run
+#
+# Returns:
+#   The exit status of the command, or 1 when it was not run. In the latter
+#   case when the instance cannot run it (not installed, or "composer" on a
+#   classic slot), EXEC_SKIPPED is set to 1 so a caller looping over versions
+#   can tell that from a failing command.
+function exec_in_version() {
+    local version="$1"; shift
+    EXEC_SKIPPED=0
+    local slot="/var/www/html/.Build/${version}"
+    local args=("$@") dir="$slot" mode
+
+    if [ ${#args[@]} -eq 0 ]; then
+        message red "No command given for TYPO3 ${version}."
+        return 1
+    fi
+
+    if [ ! -d "$slot" ]; then
+        message red "TYPO3 instance not found for version ${version}"
+        EXEC_SKIPPED=1
+        return 1
+    fi
+
+    # A missing marker means a Composer instance.
+    mode=$(cat "$slot/.install-mode" 2>/dev/null || echo composer)
+
+    if [ "$mode" = "classic" ]; then
+        dir="$slot/public"
+        if [ "${args[0]}" = "composer" ]; then
+            message red "Version ${version} is installed in classic (non-Composer) mode."
+            message yellow "Run 'ddev install ${version}' to switch it back to a Composer instance."
+            EXEC_SKIPPED=1
+            return 1
+        fi
+        if [ "${args[0]}" = "typo3" ]; then
+            args=(/usr/bin/php typo3/sysext/core/bin/typo3 "${args[@]:1}")
+        fi
+    elif [ "${args[0]}" = "typo3" ]; then
+        local bin="vendor/bin/typo3"
+        [ "$version" = "11" ] && bin="vendor/bin/typo3cms"
+        args=(/usr/bin/php "$bin" "${args[@]:1}")
+    fi
+
+    message magenta "[TYPO3 v${version} (${mode}) - $(get_typo3_installed_version "$slot" "$mode" "$version")] ${args[*]}"
+    ( cd "$dir" && "${args[@]}" )
+}
+
 # Function to perform pre-setup tasks for TYPO3 installation.
 # It exports the provided TYPO3 version to the VERSION environment variable,
 # displays an introductory message for the TYPO3 version, and starts the installation process.
