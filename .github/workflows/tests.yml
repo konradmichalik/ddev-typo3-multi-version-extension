@@ -36,6 +36,13 @@ jobs:
 
     runs-on: ubuntu-latest
 
+    # The end-to-end `ddev install` tests download TYPO3 and are slow, so they run
+    # on the nightly schedule and on manual runs only. The tests read GITHUB_TOKEN
+    # to authenticate Composer against GitHub rate limits.
+    env:
+      RUN_DDEV_INSTALL: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
+      GITHUB_TOKEN: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && secrets.GITHUB_TOKEN || '' }}
+
     steps:
       - uses: ddev/github-action-add-on-test@v2
         with:
