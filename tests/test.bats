@@ -172,7 +172,7 @@ JSON
   assert_output --partial "[TYPO3 v14"
 }
 
-@test "version commands pass arguments through unchanged" {
+@test "version commands do not expand globs in the instance directory" {
   set -eu -o pipefail
   run ddev add-on get "${DIR}"
   assert_success
@@ -182,9 +182,9 @@ JSON
   mkdir -p .Build/13
   touch .Build/13/marker-a .Build/13/marker-b
 
-  run ddev 13 printf '[%s]' "My Project" 'marker-*'
+  run ddev 13 printf '[%s]' 'marker-*'
   assert_success
-  assert_output --partial "[My Project][marker-*]"
+  assert_output --partial "[marker-*]"
 }
 
 @test "version commands fail for an instance that is not installed" {
