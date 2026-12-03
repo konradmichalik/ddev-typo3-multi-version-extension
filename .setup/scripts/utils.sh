@@ -170,7 +170,7 @@ function check_typo3_version() {
     local found=0
 
     if [ -z "$TYPO3" ]; then
-        message red "No TYPO3 version provided. Please set one of the supported TYPO3 versions as argument: $(get_supported_typo3_versions_comma_separated)"
+        message red "No TYPO3 version provided. Please set one of the supported TYPO3 versions as argument: $TYPO3_VERSIONS"
         exit 1
     fi
 
@@ -287,15 +287,15 @@ function post_setup() {
   TYPO3_INSTALL_DB_DBNAME=$DATABASE
 
   _progress " ├─ Setup TYPO3"
-    if [ "$VERSION" == "11" ]; then
-      post_setup_11
-    elif [ "$VERSION" == "12" ]; then
-      post_setup_12
-    elif [ "$VERSION" == "13" ]; then
-      post_setup_13
-    elif [ "$VERSION" == "14" ]; then
-      post_setup_14
-    fi
+    case "$VERSION" in
+      11) post_setup_11 ;;
+      12) post_setup_12 ;;
+      13|14) post_setup_13 ;;
+      *)
+        message red "TYPO3 $VERSION is not supported by this add-on version."
+        return 1
+        ;;
+    esac
   _done
 
   run_hook "post-typo3-setup"
@@ -962,23 +962,10 @@ function post_setup_12 {
   sed -i -E "s|^base: .*|base: /|" /var/www/html/.Build/$VERSION/config/sites/main/config.yaml
 }
 
-# Function to perform post-setup tasks for TYPO3 version 13.
+# Function to perform post-setup tasks for TYPO3 versions 13 and 14.
 # It creates the TYPO3 database, sets up TYPO3 by running the installation setup,
 # configures TYPO3 settings, and modifies configuration files to enable deprecations.
 function post_setup_13 {
-  create_typo3_database "$DATABASE"
-  $TYPO3_BIN  setup -n --dbname=$DATABASE --password=$TYPO3_DB_PASSWORD --create-site="https://${VERSION}.${DDEV_SITENAME}.${DDEV_TLD}" --admin-user-password=$TYPO3_SETUP_ADMIN_PASSWORD
-  setup_typo3
-
-  sed -i "/'deprecations'/,/^[[:space:]]*'disabled' => true,/s/'disabled' => true,/'disabled' => false,/" /var/www/html/.Build/$VERSION/config/system/settings.php
-
-  sed -i -E "s|^base: .*|base: /|" /var/www/html/.Build/$VERSION/config/sites/main/config.yaml
-}
-
-# Function to perform post-setup tasks for TYPO3 version 14.
-# It creates the TYPO3 database, sets up TYPO3 by running the installation setup,
-# configures TYPO3 settings, and modifies configuration files to enable deprecations.
-function post_setup_14 {
   create_typo3_database "$DATABASE"
   $TYPO3_BIN  setup -n --dbname=$DATABASE --password=$TYPO3_DB_PASSWORD --create-site="https://${VERSION}.${DDEV_SITENAME}.${DDEV_TLD}" --admin-user-password=$TYPO3_SETUP_ADMIN_PASSWORD
   setup_typo3
