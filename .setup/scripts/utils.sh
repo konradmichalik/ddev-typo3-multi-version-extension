@@ -592,12 +592,14 @@ function create_symlinks_main_extension() {
 # for each directory in the base path.
 function create_symlinks_additional_extensions() {
     for dir in Tests/Acceptance/Fixtures/packages/*/; do
+        [ -d "$dir" ] || continue
         ln -sr "$dir" "$BASE_PATH/packages/$(basename "$dir")"
     done
 
     for extra_dir in "${FIXTURE_EXTENSION_DIRS[@]}"; do
         for dir in "$extra_dir"/*/; do
-            [ -d "$dir" ] && ln -sr "$dir" "$BASE_PATH/packages/$(basename "$dir")"
+            [ -d "$dir" ] || continue
+            ln -sr "$dir" "$BASE_PATH/packages/$(basename "$dir")"
         done
     done
 }
