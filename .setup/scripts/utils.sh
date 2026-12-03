@@ -242,6 +242,7 @@ function get_typo3_installed_version() {
 #   case when the instance cannot run it (not installed, or "composer" on a
 #   classic slot), EXEC_SKIPPED is set to 1 so a caller looping over versions
 #   can tell that from a failing command.
+# shellcheck disable=SC2034 # EXEC_SKIPPED is read by commands/web/all
 function exec_in_version() {
     local version="$1"; shift
     EXEC_SKIPPED=0
@@ -541,6 +542,7 @@ function run_hook() {
     fi
 
     _progress " ├─ Hook: $hook_name"
+      # shellcheck source=/dev/null
       source "$hook_file"
     _done
 }
@@ -716,7 +718,7 @@ function classic_download_sources() {
 # ext_emconf.php (v12/v13) resp. from the extension's composer.json (v14) —
 # which is exactly the fidelity this mode exists to test.
 function classic_create_symlinks() {
-    ( cd "$BASE_PATH/public"
+    ( cd "$BASE_PATH/public" || exit 1
       ln -sf "../typo3_src-$VERSION" typo3_src
       ln -sf typo3_src/typo3         typo3
       ln -sf typo3_src/index.php     index.php )
@@ -728,7 +730,7 @@ function classic_create_symlinks() {
     # Main extension → typo3conf/ext/<underscored key>, faithful to a TER layout.
     # No composer autoloader: TYPO3 must resolve classes from ext_emconf.php
     # (v12/v13) resp. the extension's composer.json (v14).
-    ( cd /var/www/html
+    ( cd /var/www/html || exit 1
       create_symlinks_main_extension "$BASE_PATH/public/typo3conf/ext/$EXTENSION_KEY" )
     # Sitepackage + additional fixture packages, same target dir.
     for dir in /var/www/html/Tests/Acceptance/Fixtures/packages/*/; do
@@ -747,7 +749,7 @@ function classic_create_symlinks() {
             # live alongside them without touching the fixture's own source
             # tree (which is shared, unmodified, across every version slot).
             mkdir -p "$target"
-            ( cd "$dir"
+            ( cd "$dir" || exit 1
               for item in ./*; do
                   ln -sr "$item" "$target/$(basename "$item")"
               done )
