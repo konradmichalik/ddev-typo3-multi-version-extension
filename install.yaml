@@ -87,31 +87,27 @@ post_install_actions:
     # composer.json, jq and a non-empty .name are already guaranteed by the
     # "Check for a valid composer.json" pre-install action.
     export LC_ALL=C LANG=C
-    composer_name=$(jq -r '.name' ${DDEV_APPROOT}/composer.json)
+    composer_name=$(jq -r '.name' "${DDEV_APPROOT}/composer.json")
 
-    if [[ "$OSTYPE" == "darwin"* ]]; then
-      find ${DDEV_APPROOT}/.ddev -type f -exec sed -i '' -e "s|vendor/custom-extension-key|${composer_name}|g" {} +
-    else
-      find ${DDEV_APPROOT}/.ddev -type f -exec sed -i'' -e "s|vendor/custom-extension-key|${composer_name}|g" {} +
-    fi
+    target="${DDEV_APPROOT}/.ddev/docker-compose.typo3-setup.yaml"
+    sed -i.bak -e "s|vendor/custom-extension-key|${composer_name}|g" "$target" && rm -f "${target}.bak"
 
   - |
     #ddev-description:Replace extension key and name
     export LC_ALL=C LANG=C
     extension_name="${DDEV_PROJECT}"
-    extension_key=$(echo "$extension_name" | tr '-' '_')
     if [ -z "$extension_name" ]; then
       echo "DDEV_PROJECT environment variable is not set."
       exit 1
     fi
+    extension_key=$(echo "$extension_name" | tr '-' '_')
 
-    if [[ "$OSTYPE" == "darwin"* ]]; then
-      find ${DDEV_APPROOT}/.ddev -type f -exec sed -i '' -e "s/custom-extension-key/${extension_name}/g" {} +   
-      find ${DDEV_APPROOT}/.ddev -type f -exec sed -i '' -e "s/custom_extension_key/${extension_key}/g" {} + 
-    else
-      find ${DDEV_APPROOT}/.ddev -type f -exec sed -i'' -e "s/custom-extension-key/${extension_name}/g" {} +    
-      find ${DDEV_APPROOT}/.ddev -type f -exec sed -i'' -e "s/custom_extension_key/${extension_key}/g" {} +
-    fi
+    target="${DDEV_APPROOT}/.ddev/docker-compose.typo3-setup.yaml"
+    sed -i.bak \
+      -e "s/custom-extension-key/${extension_name}/g" \
+      -e "s/custom_extension_key/${extension_key}/g" \
+      "$target" || exit 1
+    rm -f "${target}.bak"
 
     echo "Set extension key to ${extension_key} and extension name to ${extension_name} in"
     echo " - .ddev/docker-compose.typo3-setup.yaml"
