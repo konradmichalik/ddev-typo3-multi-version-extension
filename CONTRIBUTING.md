@@ -38,12 +38,14 @@ Run the suite locally from the repository root:
 bats ./tests/test.bats
 # Exclude release tests:
 bats ./tests/test.bats --filter-tags '!release'
-# Exclude the heavy end-to-end install test:
-bats ./tests/test.bats --filter-tags '!install'
+# Run the heavy end-to-end install tests too (skipped by default):
+RUN_DDEV_INSTALL=true bats ./tests/test.bats
 ```
 
 CI runs the same suite via `ddev/github-action-add-on-test` on every pull
-request, against both the stable and `HEAD` DDEV releases.
+request, against both the stable and `HEAD` DDEV releases. The end-to-end
+install tests run there only nightly and on manual runs, to keep pull requests
+fast.
 
 `tests/MANUAL_TESTING_CHECKLIST.md` tracks exploratory coverage against a real
 extension that the automated suite does not reach - update it alongside a

@@ -46,7 +46,7 @@ bats ./tests/test.bats --filter-tags '!release'
 bats ./tests/test.bats --filter-tags '!install'
 ```
 
-- `release` tests install from the published release, `install` tests run the heavy end-to-end install
+- `release` tests install from the published release, `install` tests run the heavy end-to-end install and are skipped unless `RUN_DDEV_INSTALL=true` (optionally with `GITHUB_TOKEN` for Composer rate limits). CI sets both only for the nightly schedule and manual runs, not for pull requests
 - CI (`.github/workflows/tests.yml`) runs the suite through `ddev/github-action-add-on-test` on pull requests, pushes to `main` and nightly, against DDEV `stable` and `HEAD`. Markdown-only changes skip it
 - Update `tests/MANUAL_TESTING_CHECKLIST.md` when a change touches behaviour it exercises
 
@@ -54,7 +54,9 @@ bats ./tests/test.bats --filter-tags '!install'
 
 `shellcheck -s bash -S warning` runs in CI (`.github/workflows/lint.yml`) over `.setup/scripts/`, `commands/web/` (hidden `.install-*` files included) and `commands/host/`; run the same command locally. `.editorconfig` applies: UTF-8, LF, 4 spaces (2 spaces for `bats`, `sh`, `yml`, `yaml`), final newline, trailing whitespace trimmed except in Markdown.
 
-Anything shipped under `.ddev/` with a `#ddev-generated` marker is overwritten on every `ddev add-on get`. A change to `commands/`, `.setup/scripts/`, `.setup/templates/` or the compose files ships to every consumer on their next update.
+Anything shipped under `.ddev/` with a `#ddev-generated` marker is overwritten on every `ddev add-on get`. `commands/host/launch` is the exception: it carries no marker, because DDEV removes a project-level `launch` with the marker on `ddev start` and only the global command would remain. It is written on the first `ddev add-on get` and not updated afterwards.
+
+Apart from `launch`, a change to `commands/`, `.setup/scripts/`, `.setup/templates/` or the compose files ships to every consumer on their next update.
 
 ## Git workflow
 

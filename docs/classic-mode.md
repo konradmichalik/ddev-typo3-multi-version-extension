@@ -70,3 +70,9 @@ modified.
   in classic mode.
 - `composer` commands (`ddev 13 composer ...`) are unavailable while a slot is
   in classic mode.
+- Classic mode skips most of the customisation points of Composer mode:
+  - Only the `post-install` [hook](configuration.md#install-hooks) runs.
+    `pre-install`, `post-composer` and `post-typo3-setup` do not.
+  - `FIXTURE_EXTENSION_DIRS`, `ADDITIONAL_PACKAGES`, `SITEPACKAGE_PACKAGES`
+    and `COMPOSER_CONFIG` have no effect.
+  - `TYPO3_SETTINGS` is applied.

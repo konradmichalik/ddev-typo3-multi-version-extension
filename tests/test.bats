@@ -67,6 +67,14 @@ health_checks() {
   assert_output --partial "FULLURL https://${PROJNAME}.ddev.site"
 }
 
+# Only for installs from this checkout: the published release still ships a
+# marked launch command, which DDEV removes on start.
+launch_version_check() {
+  DDEV_DEBUG=true run ddev launch 13
+  assert_success
+  assert_output --partial "FULLURL https://13.${PROJNAME}.ddev.site"
+}
+
 # Version hosts route to .Build/<version>/public, also after a restart
 # (DDEV regenerates its own webserver config on start).
 version_routing_checks() {
@@ -137,6 +145,7 @@ JSON
   run ddev restart -y
   assert_success
   health_checks
+  launch_version_check
   version_routing_checks
 }
 
@@ -172,7 +181,7 @@ JSON
   assert_output --partial "[TYPO3 v14"
 }
 
-@test "version commands pass arguments through unchanged" {
+@test "version commands do not expand globs in the instance directory" {
   set -eu -o pipefail
   run ddev add-on get "${DIR}"
   assert_success
@@ -182,9 +191,9 @@ JSON
   mkdir -p .Build/13
   touch .Build/13/marker-a .Build/13/marker-b
 
-  run ddev 13 printf '[%s]' "My Project" 'marker-*'
+  run ddev 13 printf '[%s]' 'marker-*'
   assert_success
-  assert_output --partial "[My Project][marker-*]"
+  assert_output --partial "[marker-*]"
 }
 
 @test "version commands fail for an instance that is not installed" {
@@ -213,6 +222,7 @@ JSON
   run ddev restart -y
   assert_success
   health_checks
+  launch_version_check
   # 13+ serve the backend from the main index.php, even if typo3/index.php exists
   mkdir -p "${TESTDIR}/.Build/13/public/typo3"
   echo '<?php echo "FE13";' > "${TESTDIR}/.Build/13/public/index.php"

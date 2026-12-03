@@ -27,9 +27,11 @@ install time. `ddev <version>` and `ddev all` print the same detail in their per
 
 ## `ddev <version> <command>`
 
-Runs `<command>` inside one instance's directory. Arguments are passed through
-unchanged, so quoted arguments stay one argument and `*` is not expanded. Pass
-the command as separate words, not as one quoted string. `typo3 …` is rewritten to
+Runs `<command>` inside one instance's directory. Glob characters such as `*`
+are passed on literally instead of being expanded against the instance
+directory. DDEV itself joins and re-splits the arguments of a custom command
+before this add-on sees them, so a quoted argument with a space becomes two
+arguments. `typo3 …` is rewritten to
 the right binary for that version and mode automatically (`vendor/bin/typo3`
 for Composer instances, `vendor/bin/typo3cms` on TYPO3 11, the core CLI binary
 for classic instances).

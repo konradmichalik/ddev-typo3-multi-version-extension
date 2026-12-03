@@ -5,6 +5,9 @@ on:
     tags:
       - '*'
 
+permissions:
+  contents: write
+
 jobs:
   # Job: Create release
   release:
@@ -19,8 +22,11 @@ jobs:
 
       # Check if tag is valid
       - name: Check tag
+        env:
+          REF: ${{ github.ref }}
         run: |
-          if ! [[ ${{ github.ref }} =~ ^refs/tags/[0-9]{1,3}.[0-9]{1,3}.[0-9]{1,3}$ ]]; then
+          if ! [[ "$REF" =~ ^refs/tags/[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}$ ]]; then
+            echo "Tag does not match <major>.<minor>.<patch>"
             exit 1
           fi
 
